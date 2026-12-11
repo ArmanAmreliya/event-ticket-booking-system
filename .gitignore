@@ -17,6 +17,7 @@ env/
 # Database files
 *.sqlite
 *.sqlite3
+*.sqlite-*
 *.db
 *.db-journal
 
