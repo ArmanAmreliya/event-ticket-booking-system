@@ -15,6 +15,7 @@ export interface StarInfo {
 
 export const CITIES = [
   'All Cities',
+  'Ahmedabad',
   'San Francisco',
   'Mountain View',
   'New York',
@@ -93,6 +94,7 @@ export const ATTENDEE_AVATARS = [
 ];
 
 const EVENT_CODE_PHOTOS: Record<string, string> = {
+  'ASIT-2027-01': '/images/arijit-singh-tour.jpg',
   'MUS-2026-01':
     'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=900&q=80',
   'ART-2026-02':

@@ -42,15 +42,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
           </div>
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] text-[#0D0E1E]">
-            Find your next{' '}
+            Book live concerts and{' '}
             <span className="text-[#6C7CF8]">unforgettable</span>{' '}
-            event.
+            shows.
           </h1>
 
           <p className="text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed">
-            Discover concerts, conferences, sports, and theatre near you. Reserve seats in
-            seconds, carry scannable E-Tickets in your pocket, and cancel anytime before
-            showtime.
+            From stadium tours like Arijit Singh India Tour 2027 in Ahmedabad to
+            local theatre, sports, and conferences, reserve verified seats in
+            seconds with instant digital E-Tickets and flexible cancellation.
           </p>
 
           <div className="flex flex-wrap items-center gap-4 pt-1">
@@ -102,12 +102,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
           <div className="w-full max-w-sm space-y-4">
             <div className="animate-float">
               <ETicketCard
-                orderId="GBD99763JS"
-                eventCode="MUS-2026-01"
-                eventName="Groove Beats Day Fest"
+                orderId="ASIT99763AHM"
+                eventCode="ASIT-2027-01"
+                eventName="Arijit Singh India Tour 2027"
                 category="concert"
-                venue="Golden Gate Pavilion, San Francisco"
-                dateTime={new Date(Date.now() + 14 * 86400000).toISOString()}
+                venue="Narendra Modi Stadium, Motera Road, Ahmedabad"
+                dateTime="2027-01-09T18:00:00+05:30"
                 tickets={2}
                 totalPrice={150}
                 status="confirmed"
@@ -119,15 +119,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
             <div className="bg-gradient-to-r from-[#6BE3B0] to-[#57D4A1] text-[#0D0E1E] rounded-2xl p-4 shadow-md flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-full bg-[#0D0E1E] text-white flex flex-col items-center justify-center text-xs font-bold leading-tight">
-                  <span>25</span>
-                  <span className="text-[10px] font-normal opacity-80">Sept</span>
+                  <span>09</span>
+                  <span className="text-[10px] font-normal opacity-80">Jan</span>
                 </div>
                 <div>
-                  <p className="text-[11px] font-medium opacity-75">Visionary Arts Group</p>
-                  <p className="font-bold text-sm">Spring Art Extravaganza</p>
+                  <p className="text-[11px] font-medium opacity-75">Outdoor Live Concert • Ages 3+</p>
+                  <p className="font-bold text-sm">Ahmedabad Show • 6:00 PM IST</p>
                 </div>
               </div>
-              <span className="px-3 py-1 rounded-full bg-white/70 text-xs font-bold">$45</span>
+              <span className="px-3 py-1 rounded-full bg-white/70 text-xs font-bold">$75</span>
             </div>
           </div>
         </div>
