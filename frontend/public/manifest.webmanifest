@@ -1,0 +1,17 @@
+{
+  "name": "ticket — Event Ticket Booking",
+  "short_name": "ticket",
+  "description": "Discover upcoming concerts, conferences, sports, and theatre events and book instant digital E-Tickets.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F6FA",
+  "theme_color": "#6C7CF8",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
