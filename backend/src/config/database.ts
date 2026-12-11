@@ -7,9 +7,11 @@ import path from 'path';
  * Ensures the parent directory exists before opening the database file.
  */
 export function createDatabase(dbPath?: string): Database.Database {
-  const resolvedPath = path.resolve(
-    dbPath || process.env.DB_PATH || path.join(__dirname, '../../data/database.sqlite')
-  );
+  const defaultPath = process.env.VERCEL
+    ? '/tmp/database.sqlite'
+    : path.join(__dirname, '../../data/database.sqlite');
+
+  const resolvedPath = path.resolve(dbPath || process.env.DB_PATH || defaultPath);
 
   const dir = path.dirname(resolvedPath);
   if (!fs.existsSync(dir)) {
