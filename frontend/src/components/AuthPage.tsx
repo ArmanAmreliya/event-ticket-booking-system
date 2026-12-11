@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowLeft, EnvelopeSimple, Lock, ShieldCheck, User as UserIcon } from '@phosphor-icons/react';
 import { FullTicketLogo } from './icons/BrandMark';
 import { api } from '../api/client';
@@ -16,6 +16,11 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   onAuthSuccess,
 }) => {
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
+
+  useEffect(() => {
+    setMode(initialMode);
+    setError(null);
+  }, [initialMode]);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
