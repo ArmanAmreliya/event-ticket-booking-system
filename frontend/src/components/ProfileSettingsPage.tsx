@@ -137,7 +137,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
               <HelpCircle className="w-4 h-4 text-slate-400" />
               Help Center
             </span>
-            <span className="text-xs text-slate-400">support@eventpass.local</span>
+            <span className="text-xs text-slate-400">support@ticket.local</span>
           </div>
         </div>
       </div>

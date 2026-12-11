@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowRight, CalendarCheck, ShieldCheck, Sparkle, Ticket } from '@phosphor-icons/react';
 import { ETicketCard } from './ETicketCard';
-import { BrandMark } from './icons/BrandMark';
+import { FullTicketLogo } from './icons/BrandMark';
 
 interface LandingPageProps {
   onGetStarted: (mode: 'login' | 'register') => void;
@@ -12,12 +12,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
     <div className="min-h-screen bg-[#F5F6FA] text-[#0D0E1E] flex flex-col">
       {/* Top Editorial Navigation */}
       <header className="w-full max-w-6xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-full bg-[#6C7CF8] text-white flex items-center justify-center shadow-sm">
-            <BrandMark className="w-6 h-6" />
-          </div>
-          <span className="font-bold text-xl tracking-tight">EventPass</span>
-        </div>
+        <FullTicketLogo />
 
         <div className="flex items-center gap-3">
           <button

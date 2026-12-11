@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { CalendarDots, GearSix, House, ShieldCheck, SignOut, Ticket } from '@phosphor-icons/react';
-import { BrandMark } from './components/icons/BrandMark';
+import { FullTicketLogo } from './components/icons/BrandMark';
 import type { AuthResponse, User } from './types';
 import { LandingPage } from './components/LandingPage';
 import { AuthPage } from './components/AuthPage';
@@ -63,12 +63,7 @@ export function App() {
       {/* Desktop & Mobile Top Header */}
       <header className="bg-[#F5F6FA]/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-200/70">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-full bg-[#6C7CF8] text-white flex items-center justify-center shadow-xs">
-              <BrandMark className="w-6 h-6" />
-            </div>
-            <span className="font-extrabold text-lg tracking-tight">EventPass</span>
-          </div>
+          <FullTicketLogo />
 
           {/* Desktop Navigation Pills */}
           <nav className="hidden md:flex items-center gap-1.5 bg-white p-1.5 rounded-full border border-slate-200/80 shadow-2xs">

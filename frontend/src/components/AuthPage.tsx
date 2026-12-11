@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeft, EnvelopeSimple, Lock, ShieldCheck, User as UserIcon } from '@phosphor-icons/react';
-import { BrandMark } from './icons/BrandMark';
+import { FullTicketLogo } from './icons/BrandMark';
 import { api } from '../api/client';
 import type { AuthResponse, UserRole } from '../types';
 
@@ -54,12 +54,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
             <ArrowLeft className="w-4 h-4" />
           </button>
 
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-[#6C7CF8] text-white flex items-center justify-center">
-              <BrandMark className="w-5 h-5" />
-            </div>
-            <span className="font-bold text-base">EventPass</span>
-          </div>
+          <FullTicketLogo />
 
           <div className="w-10" />
         </div>
@@ -73,7 +68,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
             <p className="text-sm text-slate-500 mt-1">
               {mode === 'login'
                 ? 'Sign in to view upcoming events and your E-Tickets.'
-                : 'Join EventPass to book seats in seconds.'}
+                : 'Join ticket to book seats in seconds.'}
             </p>
           </div>
 
