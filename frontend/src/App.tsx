@@ -1,12 +1,14 @@
 import { useState, useCallback } from 'react';
-import { Ticket, CalendarDays, BookmarkCheck, Shield, LogOut } from 'lucide-react';
+import { CalendarDays, Home, LogOut, Shield, Ticket } from 'lucide-react';
 import type { AuthResponse, User } from './types';
+import { LandingPage } from './components/LandingPage';
 import { AuthPage } from './components/AuthPage';
 import { EventsDashboard } from './components/EventsDashboard';
 import { MyBookingsPage } from './components/MyBookingsPage';
 import { AdminPanel } from './components/AdminPanel';
 
 type Tab = 'events' | 'bookings' | 'admin';
+type UnauthView = 'landing' | 'login' | 'register';
 
 export function App() {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('etbs_token'));
@@ -14,6 +16,7 @@ export function App() {
     const raw = localStorage.getItem('etbs_user');
     return raw ? (JSON.parse(raw) as User) : null;
   });
+  const [unauthView, setUnauthView] = useState<UnauthView>('landing');
   const [activeTab, setActiveTab] = useState<Tab>('events');
   const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(null);
 
@@ -37,105 +40,166 @@ export function App() {
     localStorage.removeItem('etbs_user');
     setToken(null);
     setUser(null);
+    setUnauthView('landing');
   };
 
   if (!token || !user) {
-    return <AuthPage onAuthSuccess={handleAuthSuccess} />;
+    if (unauthView === 'landing') {
+      return <LandingPage onGetStarted={(mode) => setUnauthView(mode)} />;
+    }
+    return (
+      <AuthPage
+        initialMode={unauthView}
+        onBack={() => setUnauthView('landing')}
+        onAuthSuccess={handleAuthSuccess}
+      />
+    );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* Top Navbar */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+    <div className="min-h-screen bg-[#F5F6FA] text-[#0D0E1E] pb-24 md:pb-10">
+      {/* Desktop & Mobile Top Header */}
+      <header className="bg-[#F5F6FA]/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-200/70">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-indigo-600 text-white rounded-xl">
+            <div className="w-10 h-10 rounded-full bg-[#0D0E1E] text-white flex items-center justify-center shadow-xs">
               <Ticket className="w-5 h-5" />
             </div>
-            <span className="font-bold text-lg tracking-tight text-slate-900">EventPass</span>
+            <span className="font-extrabold text-lg tracking-tight">EventPass</span>
           </div>
 
-          <nav className="flex items-center gap-1 sm:gap-2">
+          {/* Desktop Navigation Pills */}
+          <nav className="hidden md:flex items-center gap-1.5 bg-white p-1.5 rounded-full border border-slate-200/80 shadow-2xs">
             <button
               type="button"
               onClick={() => setActiveTab('events')}
-              className={`px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 transition cursor-pointer ${
+              className={`px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-2 transition cursor-pointer ${
                 activeTab === 'events'
-                  ? 'bg-indigo-50 text-indigo-700'
-                  : 'text-slate-600 hover:bg-slate-100'
+                  ? 'bg-[#0D0E1E] text-white'
+                  : 'text-slate-600 hover:text-[#0D0E1E]'
               }`}
             >
               <CalendarDays className="w-4 h-4" />
-              <span className="hidden sm:inline">Events</span>
+              Events
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('bookings')}
-              className={`px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 transition cursor-pointer ${
+              className={`px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-2 transition cursor-pointer ${
                 activeTab === 'bookings'
-                  ? 'bg-indigo-50 text-indigo-700'
-                  : 'text-slate-600 hover:bg-slate-100'
+                  ? 'bg-[#0D0E1E] text-white'
+                  : 'text-slate-600 hover:text-[#0D0E1E]'
               }`}
             >
-              <BookmarkCheck className="w-4 h-4" />
-              <span className="hidden sm:inline">My Bookings</span>
+              <Ticket className="w-4 h-4" />
+              E-Tickets
             </button>
 
             {user.role === 'admin' && (
               <button
                 type="button"
                 onClick={() => setActiveTab('admin')}
-                className={`px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 transition cursor-pointer ${
+                className={`px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-2 transition cursor-pointer ${
                   activeTab === 'admin'
-                    ? 'bg-indigo-50 text-indigo-700'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    ? 'bg-[#0D0E1E] text-white'
+                    : 'text-slate-600 hover:text-[#0D0E1E]'
                 }`}
               >
                 <Shield className="w-4 h-4" />
-                <span className="hidden sm:inline">Admin</span>
+                Admin
               </button>
             )}
           </nav>
 
+          {/* User Avatar & Logout */}
           <div className="flex items-center gap-3">
-            <div className="hidden md:block text-right">
-              <p className="text-sm font-semibold text-slate-800 leading-tight">{user.name}</p>
-              <p className="text-xs text-slate-500 capitalize">{user.role}</p>
+            <div className="w-9 h-9 rounded-full bg-[#6C7CF8] text-white font-bold text-sm flex items-center justify-center shadow-xs">
+              {user.name.charAt(0).toUpperCase()}
+            </div>
+            <div className="hidden sm:block text-left">
+              <p className="text-xs font-bold text-[#0D0E1E] leading-tight">{user.name}</p>
+              <p className="text-[11px] text-slate-500 capitalize">{user.role}</p>
             </div>
             <button
               type="button"
               onClick={handleLogout}
-              className="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
+              className="w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-red-600 hover:border-red-200 flex items-center justify-center transition cursor-pointer"
               title="Sign Out"
             >
-              <LogOut className="w-5 h-5" />
+              <LogOut className="w-4 h-4" />
             </button>
           </div>
         </div>
       </header>
 
+      {/* Main Content */}
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-7">
+        {activeTab === 'events' && (
+          <EventsDashboard token={token} userName={user.name} onNotify={notify} />
+        )}
+        {activeTab === 'bookings' && <MyBookingsPage token={token} onNotify={notify} />}
+        {activeTab === 'admin' && user.role === 'admin' && (
+          <AdminPanel token={token} onNotify={notify} />
+        )}
+      </main>
+
+      {/* Mobile Floating Pill Bottom Dock (Matching Reference UI) */}
+      <div className="md:hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-40">
+        <div className="bg-[#0D0E1E] text-white px-3 py-2 rounded-full shadow-2xl flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab('events')}
+            className={`p-3 rounded-full transition cursor-pointer ${
+              activeTab === 'events' ? 'bg-white text-[#0D0E1E]' : 'text-white/70 hover:text-white'
+            }`}
+            aria-label="Events"
+          >
+            <Home className="w-5 h-5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('bookings')}
+            className={`p-3 rounded-full transition cursor-pointer ${
+              activeTab === 'bookings'
+                ? 'bg-white text-[#0D0E1E]'
+                : 'text-white/70 hover:text-white'
+            }`}
+            aria-label="E-Tickets"
+          >
+            <Ticket className="w-5 h-5" />
+          </button>
+
+          {user.role === 'admin' && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('admin')}
+              className={`p-3 rounded-full transition cursor-pointer ${
+                activeTab === 'admin'
+                  ? 'bg-white text-[#0D0E1E]'
+                  : 'text-white/70 hover:text-white'
+              }`}
+              aria-label="Admin"
+            >
+              <Shield className="w-5 h-5" />
+            </button>
+          )}
+        </div>
+      </div>
+
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50">
+        <div className="fixed bottom-24 md:bottom-6 right-5 z-50 animate-fade-up">
           <div
-            className={`px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white ${
-              toast.type === 'success' ? 'bg-emerald-600' : 'bg-red-600'
+            className={`px-5 py-3 rounded-full shadow-xl text-sm font-semibold text-white ${
+              toast.type === 'success' ? 'bg-[#0D0E1E]' : 'bg-red-600'
             }`}
           >
             {toast.msg}
           </div>
         </div>
       )}
-
-      {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-4 py-8">
-        {activeTab === 'events' && <EventsDashboard token={token} onNotify={notify} />}
-        {activeTab === 'bookings' && <MyBookingsPage token={token} onNotify={notify} />}
-        {activeTab === 'admin' && user.role === 'admin' && (
-          <AdminPanel token={token} onNotify={notify} />
-        )}
-      </main>
     </div>
   );
 }

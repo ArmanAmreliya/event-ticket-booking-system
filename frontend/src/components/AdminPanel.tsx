@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, Pencil, Trash2, Armchair } from 'lucide-react';
+import { Armchair, Pencil, Plus, Trash2 } from 'lucide-react';
 import { api } from '../api/client';
 import type { EventItem } from '../types';
 
@@ -113,15 +113,20 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ token, onNotify }) => {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 animate-fade-up">
+      <div>
+        <p className="text-sm font-medium text-slate-500">Organizer Workspace</p>
+        <h1 className="text-3xl font-extrabold tracking-tight text-[#0D0E1E]">Admin Studio</h1>
+      </div>
+
       {/* Create / Update Event Form */}
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4"
+        className="bg-white rounded-[26px] border border-slate-200/90 shadow-sm p-6 sm:p-7 space-y-5"
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-slate-900">
-            {editingId !== null ? 'Edit Event' : 'Create New Event'}
+          <h2 className="text-lg font-bold text-[#0D0E1E]">
+            {editingId !== null ? 'Edit Event' : 'Publish New Event'}
           </h2>
           {editingId !== null && (
             <button
@@ -130,7 +135,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ token, onNotify }) => {
                 setEditingId(null);
                 setForm(emptyForm);
               }}
-              className="text-sm text-slate-500 hover:text-slate-800 cursor-pointer"
+              className="text-xs font-semibold text-slate-500 hover:text-[#0D0E1E] cursor-pointer"
             >
               Cancel Edit
             </button>
@@ -139,44 +144,52 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ token, onNotify }) => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">Event Code</label>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+              Event Code
+            </label>
             <input
               type="text"
               required
               value={form.event_code}
               onChange={(e) => setForm({ ...form, event_code: e.target.value })}
               placeholder="CON-2026-01"
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+              className="w-full px-4 py-2.5 bg-[#F5F6FA] border border-slate-200 rounded-2xl text-sm focus:bg-white focus:ring-2 focus:ring-[#6C7CF8] focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">Event Name</label>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+              Event Name
+            </label>
             <input
               type="text"
               required
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="Summer Music Fest"
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+              placeholder="Summer Music Festival"
+              className="w-full px-4 py-2.5 bg-[#F5F6FA] border border-slate-200 rounded-2xl text-sm focus:bg-white focus:ring-2 focus:ring-[#6C7CF8] focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">Venue</label>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+              Venue
+            </label>
             <input
               type="text"
               required
               value={form.venue}
               onChange={(e) => setForm({ ...form, venue: e.target.value })}
-              placeholder="City Arena"
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+              placeholder="Golden Gate Pavilion"
+              className="w-full px-4 py-2.5 bg-[#F5F6FA] border border-slate-200 rounded-2xl text-sm focus:bg-white focus:ring-2 focus:ring-[#6C7CF8] focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">Category</label>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+              Category
+            </label>
             <select
               value={form.category}
               onChange={(e) => setForm({ ...form, category: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+              className="w-full px-4 py-2.5 bg-[#F5F6FA] border border-slate-200 rounded-2xl text-sm focus:bg-white focus:ring-2 focus:ring-[#6C7CF8] focus:outline-none"
             >
               <option value="concert">Concert</option>
               <option value="conference">Conference</option>
@@ -185,18 +198,22 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ token, onNotify }) => {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">Date & Time</label>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+              Date & Time
+            </label>
             <input
               type="datetime-local"
               required
               value={form.date_time}
               onChange={(e) => setForm({ ...form, date_time: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+              className="w-full px-4 py-2.5 bg-[#F5F6FA] border border-slate-200 rounded-2xl text-sm focus:bg-white focus:ring-2 focus:ring-[#6C7CF8] focus:outline-none"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">Price ($)</label>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                Price ($)
+              </label>
               <input
                 type="number"
                 min="0"
@@ -204,11 +221,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ token, onNotify }) => {
                 required
                 value={form.ticket_price}
                 onChange={(e) => setForm({ ...form, ticket_price: e.target.value })}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                className="w-full px-3.5 py-2.5 bg-[#F5F6FA] border border-slate-200 rounded-2xl text-sm focus:bg-white focus:ring-2 focus:ring-[#6C7CF8] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">Seats</label>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                Seats
+              </label>
               <input
                 type="number"
                 min="0"
@@ -216,7 +235,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ token, onNotify }) => {
                 required
                 value={form.seats_available}
                 onChange={(e) => setForm({ ...form, seats_available: e.target.value })}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                className="w-full px-3.5 py-2.5 bg-[#F5F6FA] border border-slate-200 rounded-2xl text-sm focus:bg-white focus:ring-2 focus:ring-[#6C7CF8] focus:outline-none"
               />
             </div>
           </div>
@@ -225,7 +244,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ token, onNotify }) => {
         <button
           type="submit"
           disabled={submitting}
-          className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg text-sm inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
+          className="px-6 py-3 rounded-full bg-[#0D0E1E] hover:bg-[#1e203d] text-white font-semibold text-sm inline-flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-60 transition"
         >
           <Plus className="w-4 h-4" />
           {editingId !== null ? 'Update Event' : 'Create Event'}
@@ -233,37 +252,40 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ token, onNotify }) => {
       </form>
 
       {/* Manage Events Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200">
-          <h3 className="font-bold text-slate-900">All Events ({events.length})</h3>
+      <div className="bg-white rounded-[26px] border border-slate-200/90 shadow-sm overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <h3 className="font-bold text-[#0D0E1E]">Manage Events</h3>
+          <span className="text-xs font-semibold text-[#6C7CF8]">{events.length} total</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+            <thead className="bg-[#F5F6FA] text-slate-500 text-xs uppercase tracking-wider">
               <tr>
-                <th className="px-4 py-3">Code</th>
-                <th className="px-4 py-3">Event</th>
-                <th className="px-4 py-3">Date</th>
-                <th className="px-4 py-3">Price</th>
-                <th className="px-4 py-3">Seats</th>
-                <th className="px-4 py-3">Add Seats</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+                <th className="px-5 py-3.5">Code</th>
+                <th className="px-5 py-3.5">Event</th>
+                <th className="px-5 py-3.5">Date</th>
+                <th className="px-5 py-3.5">Price</th>
+                <th className="px-5 py-3.5">Seats</th>
+                <th className="px-5 py-3.5">Add Seats</th>
+                <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {events.map((ev) => (
-                <tr key={ev.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3 font-mono text-xs text-slate-500">{ev.event_code}</td>
-                  <td className="px-4 py-3">
-                    <p className="font-semibold text-slate-900">{ev.name}</p>
-                    <p className="text-xs text-slate-500">{ev.venue} • {ev.category}</p>
+                <tr key={ev.id} className="hover:bg-[#F5F6FA]/60 transition">
+                  <td className="px-5 py-3.5 font-mono text-xs text-slate-500">{ev.event_code}</td>
+                  <td className="px-5 py-3.5">
+                    <p className="font-bold text-[#0D0E1E]">{ev.name}</p>
+                    <p className="text-xs text-slate-500 capitalize">
+                      {ev.venue} • {ev.category}
+                    </p>
                   </td>
-                  <td className="px-4 py-3 text-slate-600">
+                  <td className="px-5 py-3.5 text-slate-600 text-xs">
                     {new Date(ev.date_time).toLocaleString()}
                   </td>
-                  <td className="px-4 py-3 font-medium">${ev.ticket_price.toFixed(2)}</td>
-                  <td className="px-4 py-3 font-medium">{ev.seats_available}</td>
-                  <td className="px-4 py-3">
+                  <td className="px-5 py-3.5 font-bold">${ev.ticket_price.toFixed(2)}</td>
+                  <td className="px-5 py-3.5 font-bold">{ev.seats_available}</td>
+                  <td className="px-5 py-3.5">
                     <div className="flex items-center gap-1.5">
                       <input
                         type="number"
@@ -274,24 +296,24 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ token, onNotify }) => {
                           setSeatInputs((prev) => ({ ...prev, [ev.id]: e.target.value }))
                         }
                         placeholder="+50"
-                        className="w-16 px-2 py-1 border border-slate-300 rounded text-xs"
+                        className="w-16 px-2.5 py-1.5 bg-[#F5F6FA] border border-slate-200 rounded-xl text-xs"
                       />
                       <button
                         type="button"
                         onClick={() => handleAddSeats(ev.id)}
-                        className="p-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded cursor-pointer"
+                        className="p-2 bg-[#6FE3B0]/30 text-[#0D0E1E] hover:bg-[#6FE3B0]/50 rounded-xl cursor-pointer transition"
                         title="Add seats"
                       >
                         <Armchair className="w-4 h-4" />
                       </button>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-right">
-                    <div className="inline-flex items-center gap-2">
+                  <td className="px-5 py-3.5 text-right">
+                    <div className="inline-flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => startEdit(ev)}
-                        className="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded cursor-pointer"
+                        className="p-2 text-[#6C7CF8] hover:bg-[#6C7CF8]/10 rounded-xl cursor-pointer transition"
                         title="Edit"
                       >
                         <Pencil className="w-4 h-4" />
@@ -299,7 +321,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ token, onNotify }) => {
                       <button
                         type="button"
                         onClick={() => handleDelete(ev.id)}
-                        className="p-1.5 text-red-600 hover:bg-red-50 rounded cursor-pointer"
+                        className="p-2 text-red-600 hover:bg-red-50 rounded-xl cursor-pointer transition"
                         title="Delete"
                       >
                         <Trash2 className="w-4 h-4" />
