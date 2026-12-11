@@ -1,6 +1,7 @@
 import React from 'react';
-import { ArrowRight, CalendarCheck2, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
+import { ArrowRight, CalendarCheck, ShieldCheck, Sparkle, Ticket } from '@phosphor-icons/react';
 import { ETicketCard } from './ETicketCard';
+import { BrandMark } from './icons/BrandMark';
 
 interface LandingPageProps {
   onGetStarted: (mode: 'login' | 'register') => void;
@@ -12,8 +13,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
       {/* Top Editorial Navigation */}
       <header className="w-full max-w-6xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-full bg-[#0D0E1E] text-white flex items-center justify-center shadow-sm">
-            <Ticket className="w-5 h-5" />
+          <div className="w-10 h-10 rounded-full bg-[#6C7CF8] text-white flex items-center justify-center shadow-sm">
+            <BrandMark className="w-6 h-6" />
           </div>
           <span className="font-bold text-xl tracking-tight">EventPass</span>
         </div>
@@ -41,7 +42,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
         {/* Left Copy */}
         <div className="lg:col-span-7 space-y-7 animate-fade-up">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-[#6C7CF8]" />
+            <Sparkle weight="duotone" className="w-4 h-4 text-[#6C7CF8]" />
             Instant E-Tickets • Live Seat Availability
           </div>
 
@@ -78,21 +79,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
           {/* Feature Highlights */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6">
             <div className="bg-white rounded-2xl p-4 border border-slate-200/80">
-              <Ticket className="w-5 h-5 text-[#6C7CF8] mb-2" />
+              <Ticket weight="duotone" className="w-6 h-6 text-[#6C7CF8] mb-2" />
               <p className="font-bold text-sm">Instant E-Tickets</p>
               <p className="text-xs text-slate-500 mt-1">
                 Digital passes with order IDs & live seat lock.
               </p>
             </div>
             <div className="bg-white rounded-2xl p-4 border border-slate-200/80">
-              <CalendarCheck2 className="w-5 h-5 text-[#45C996] mb-2" />
+              <CalendarCheck weight="duotone" className="w-6 h-6 text-[#45C996] mb-2" />
               <p className="font-bold text-sm">Flexible Cancels</p>
               <p className="text-xs text-slate-500 mt-1">
                 Cancel before the event starts and restore seats.
               </p>
             </div>
             <div className="bg-white rounded-2xl p-4 border border-slate-200/80">
-              <ShieldCheck className="w-5 h-5 text-[#0D0E1E] mb-2" />
+              <ShieldCheck weight="duotone" className="w-6 h-6 text-[#0D0E1E] mb-2" />
               <p className="font-bold text-sm">Admin Studio</p>
               <p className="text-xs text-slate-500 mt-1">
                 Create events, update pricing, and add seats.

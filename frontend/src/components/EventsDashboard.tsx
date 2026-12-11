@@ -25,6 +25,7 @@ import {
   getEventPhoto,
   TOP_ORGANIZERS,
 } from '../data/catalogMeta';
+import { CategoryIcon } from './icons/BrandMark';
 
 interface EventsDashboardProps {
   token: string;
@@ -265,12 +266,13 @@ export const EventsDashboard: React.FC<EventsDashboardProps> = ({
               key={cat.key || 'all'}
               type="button"
               onClick={() => handleCategoryClick(cat.key)}
-              className={`px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition cursor-pointer ${
+              className={`px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap inline-flex items-center gap-2 transition cursor-pointer ${
                 active
                   ? 'bg-[#0D0E1E] text-white shadow-sm'
                   : 'bg-white text-slate-600 border border-slate-200 hover:text-[#0D0E1E]'
               }`}
             >
+              <CategoryIcon category={cat.key || 'all'} className="w-4 h-4" />
               {cat.label}
             </button>
           );

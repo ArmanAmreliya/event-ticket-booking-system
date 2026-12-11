@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
-import { CalendarDays, Home, LogOut, Settings, Shield, Ticket } from 'lucide-react';
+import { CalendarDots, GearSix, House, ShieldCheck, SignOut, Ticket } from '@phosphor-icons/react';
+import { BrandMark } from './components/icons/BrandMark';
 import type { AuthResponse, User } from './types';
 import { LandingPage } from './components/LandingPage';
 import { AuthPage } from './components/AuthPage';
@@ -63,8 +64,8 @@ export function App() {
       <header className="bg-[#F5F6FA]/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-200/70">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-full bg-[#0D0E1E] text-white flex items-center justify-center shadow-xs">
-              <Ticket className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-full bg-[#6C7CF8] text-white flex items-center justify-center shadow-xs">
+              <BrandMark className="w-6 h-6" />
             </div>
             <span className="font-extrabold text-lg tracking-tight">EventPass</span>
           </div>
@@ -80,7 +81,7 @@ export function App() {
                   : 'text-slate-600 hover:text-[#0D0E1E]'
               }`}
             >
-              <CalendarDays className="w-4 h-4" />
+              <CalendarDots weight={activeTab === 'events' ? 'fill' : 'duotone'} className="w-4 h-4" />
               Events
             </button>
 
@@ -93,7 +94,7 @@ export function App() {
                   : 'text-slate-600 hover:text-[#0D0E1E]'
               }`}
             >
-              <Ticket className="w-4 h-4" />
+              <Ticket weight={activeTab === 'bookings' ? 'fill' : 'duotone'} className="w-4 h-4" />
               E-Tickets
             </button>
 
@@ -107,7 +108,7 @@ export function App() {
                     : 'text-slate-600 hover:text-[#0D0E1E]'
                 }`}
               >
-                <Shield className="w-4 h-4" />
+                <ShieldCheck weight={activeTab === 'admin' ? 'fill' : 'duotone'} className="w-4 h-4" />
                 Admin
               </button>
             )}
@@ -121,7 +122,7 @@ export function App() {
                   : 'text-slate-600 hover:text-[#0D0E1E]'
               }`}
             >
-              <Settings className="w-4 h-4" />
+              <GearSix weight={activeTab === 'profile' ? 'fill' : 'duotone'} className="w-4 h-4" />
               Settings
             </button>
           </nav>
@@ -147,7 +148,7 @@ export function App() {
               className="w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-red-600 hover:border-red-200 flex items-center justify-center transition cursor-pointer"
               title="Sign Out"
             >
-              <LogOut className="w-4 h-4" />
+              <SignOut weight="duotone" className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -183,7 +184,7 @@ export function App() {
             }`}
             aria-label="Events"
           >
-            <Home className="w-5 h-5" />
+            <House weight={activeTab === 'events' ? 'fill' : 'regular'} className="w-5 h-5" />
           </button>
 
           <button
@@ -196,7 +197,7 @@ export function App() {
             }`}
             aria-label="E-Tickets"
           >
-            <Ticket className="w-5 h-5" />
+            <Ticket weight={activeTab === 'bookings' ? 'fill' : 'regular'} className="w-5 h-5" />
           </button>
 
           {user.role === 'admin' && (
@@ -210,7 +211,7 @@ export function App() {
               }`}
               aria-label="Admin"
             >
-              <Shield className="w-5 h-5" />
+              <ShieldCheck weight={activeTab === 'admin' ? 'fill' : 'regular'} className="w-5 h-5" />
             </button>
           )}
 
@@ -224,7 +225,7 @@ export function App() {
             }`}
             aria-label="Settings"
           >
-            <Settings className="w-5 h-5" />
+            <GearSix weight={activeTab === 'profile' ? 'fill' : 'regular'} className="w-5 h-5" />
           </button>
         </div>
       </div>

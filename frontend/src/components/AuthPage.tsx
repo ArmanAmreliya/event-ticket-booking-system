@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Lock, Mail, ShieldCheck, Ticket, User as UserIcon } from 'lucide-react';
+import { ArrowLeft, EnvelopeSimple, Lock, ShieldCheck, User as UserIcon } from '@phosphor-icons/react';
+import { BrandMark } from './icons/BrandMark';
 import { api } from '../api/client';
 import type { AuthResponse, UserRole } from '../types';
 
@@ -54,8 +55,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({
           </button>
 
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-[#0D0E1E] text-white flex items-center justify-center">
-              <Ticket className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-full bg-[#6C7CF8] text-white flex items-center justify-center">
+              <BrandMark className="w-5 h-5" />
             </div>
             <span className="font-bold text-base">EventPass</span>
           </div>
@@ -138,7 +139,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-4 top-3.5" />
+                <EnvelopeSimple weight="duotone" className="w-4 h-4 text-slate-400 absolute left-4 top-3.5" />
                 <input
                   type="email"
                   required
