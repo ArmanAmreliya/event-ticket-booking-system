@@ -36,6 +36,6 @@ describe('sqlJsAdapter (Vercel serverless SQLite)', () => {
       .get('/api/events')
       .set('Authorization', `Bearer ${reg.body.token}`);
     expect(events.status).toBe(200);
-    expect(events.body.length).toBe(8);
+    expect(events.body.length).toBe(9);
   });
 });

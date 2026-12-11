@@ -19,6 +19,15 @@ export function seedInitialEvents(db: Database.Database): void {
   const now = new Date().toISOString();
   const demoEvents = [
     {
+      event_code: 'ASIT-2027-01',
+      name: 'Arijit Singh India Tour 2027',
+      venue: 'Narendra Modi Stadium, Motera Road, Ahmedabad, Gujarat 380005',
+      category: 'concert',
+      date_time: '2027-01-09T18:00:00+05:30',
+      ticket_price: 75,
+      seats_available: 500,
+    },
+    {
       event_code: 'MUS-2026-01',
       name: 'Groove Beats Day Fest',
       venue: 'Golden Gate Pavilion, San Francisco',
