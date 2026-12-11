@@ -1,13 +1,14 @@
 import { useState, useCallback } from 'react';
-import { CalendarDays, Home, LogOut, Shield, Ticket } from 'lucide-react';
+import { CalendarDays, Home, LogOut, Settings, Shield, Ticket } from 'lucide-react';
 import type { AuthResponse, User } from './types';
 import { LandingPage } from './components/LandingPage';
 import { AuthPage } from './components/AuthPage';
 import { EventsDashboard } from './components/EventsDashboard';
 import { MyBookingsPage } from './components/MyBookingsPage';
 import { AdminPanel } from './components/AdminPanel';
+import { ProfileSettingsPage } from './components/ProfileSettingsPage';
 
-type Tab = 'events' | 'bookings' | 'admin';
+type Tab = 'events' | 'bookings' | 'admin' | 'profile';
 type UnauthView = 'landing' | 'login' | 'register';
 
 export function App() {
@@ -110,17 +111,36 @@ export function App() {
                 Admin
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('profile')}
+              className={`px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-2 transition cursor-pointer ${
+                activeTab === 'profile'
+                  ? 'bg-[#0D0E1E] text-white'
+                  : 'text-slate-600 hover:text-[#0D0E1E]'
+              }`}
+            >
+              <Settings className="w-4 h-4" />
+              Settings
+            </button>
           </nav>
 
           {/* User Avatar & Logout */}
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-[#6C7CF8] text-white font-bold text-sm flex items-center justify-center shadow-xs">
-              {user.name.charAt(0).toUpperCase()}
-            </div>
-            <div className="hidden sm:block text-left">
-              <p className="text-xs font-bold text-[#0D0E1E] leading-tight">{user.name}</p>
-              <p className="text-[11px] text-slate-500 capitalize">{user.role}</p>
-            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('profile')}
+              className="flex items-center gap-2.5 cursor-pointer"
+            >
+              <div className="w-9 h-9 rounded-full bg-[#6C7CF8] text-white font-bold text-sm flex items-center justify-center shadow-xs">
+                {user.name.charAt(0).toUpperCase()}
+              </div>
+              <div className="hidden sm:block text-left">
+                <p className="text-xs font-bold text-[#0D0E1E] leading-tight">{user.name}</p>
+                <p className="text-[11px] text-slate-500 capitalize">{user.role}</p>
+              </div>
+            </button>
             <button
               type="button"
               onClick={handleLogout}
@@ -136,15 +156,23 @@ export function App() {
       {/* Main Content */}
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-7">
         {activeTab === 'events' && (
-          <EventsDashboard token={token} userName={user.name} onNotify={notify} />
+          <EventsDashboard
+            token={token}
+            userName={user.name}
+            onNotify={notify}
+            onGoToBookings={() => setActiveTab('bookings')}
+          />
         )}
         {activeTab === 'bookings' && <MyBookingsPage token={token} onNotify={notify} />}
         {activeTab === 'admin' && user.role === 'admin' && (
           <AdminPanel token={token} onNotify={notify} />
         )}
+        {activeTab === 'profile' && (
+          <ProfileSettingsPage user={user} onLogout={handleLogout} onNotify={notify} />
+        )}
       </main>
 
-      {/* Mobile Floating Pill Bottom Dock (Matching Reference UI) */}
+      {/* Mobile Floating Pill Bottom Dock (4-icon layout matching Reference UI) */}
       <div className="md:hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-40">
         <div className="bg-[#0D0E1E] text-white px-3 py-2 rounded-full shadow-2xl flex items-center gap-2">
           <button
@@ -185,6 +213,19 @@ export function App() {
               <Shield className="w-5 h-5" />
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('profile')}
+            className={`p-3 rounded-full transition cursor-pointer ${
+              activeTab === 'profile'
+                ? 'bg-white text-[#0D0E1E]'
+                : 'text-white/70 hover:text-white'
+            }`}
+            aria-label="Settings"
+          >
+            <Settings className="w-5 h-5" />
+          </button>
         </div>
       </div>
 
