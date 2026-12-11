@@ -1,24 +1,20 @@
 import fs from 'fs';
 import path from 'path';
-import initSqlJs, { SqlValue } from 'sql.js';
+import type { SqlValue } from 'sql.js';
 import type Database from 'better-sqlite3';
 import { initializeSchema } from './schema';
 
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const initSqlJs = require('sql.js/dist/sql-wasm-inline.js');
+
 /**
- * Creates a synchronous Database-compatible wrapper backed by sql.js (WebAssembly SQLite).
- * Requires zero native C++ binaries, making it reliable on Vercel serverless.
+ * Creates a synchronous Database-compatible wrapper backed by sql.js (inlined WebAssembly SQLite).
+ * Requires zero native C++ binaries and zero external .wasm files, making it reliable on Vercel serverless.
  */
 export async function createSqlJsDatabase(
   dbPath = '/tmp/database.sqlite'
 ): Promise<Database.Database> {
-  const wasmPath = require.resolve('sql.js/dist/sql-wasm.wasm');
-  const wasmBinary = fs.readFileSync(wasmPath);
-  const SQL = await initSqlJs({
-    wasmBinary: wasmBinary.buffer.slice(
-      wasmBinary.byteOffset,
-      wasmBinary.byteOffset + wasmBinary.byteLength
-    ),
-  });
+  const SQL = await initSqlJs();
 
   const resolvedPath = path.resolve(dbPath);
   const dir = path.dirname(resolvedPath);

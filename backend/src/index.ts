@@ -17,6 +17,14 @@ function getApp(): Promise<Express> {
 }
 
 export default async function handler(req: Request, res: Response): Promise<void> {
-  const app = await getApp();
-  app(req, res);
+  try {
+    const app = await getApp();
+    app(req, res);
+  } catch (err) {
+    appPromise = null;
+    console.error('[Vercel Handler Error]', err);
+    res.status(500).json({
+      error: err instanceof Error ? err.message : 'Backend initialization failed',
+    });
+  }
 }
