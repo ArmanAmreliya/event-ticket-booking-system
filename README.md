@@ -6,6 +6,8 @@ A full-stack **Event Ticket Booking System** built with **Node.js, TypeScript, E
 
 Users can register, sign in, browse and search upcoming events, book tickets, and cancel their bookings before an event starts. Admin users can create, update, delete events, and add seat capacity.
 
+- **Live App (Vercel):** https://event-ticket-booking-system-two.vercel.app
+
 ## Tech Stack
 
 - **Backend:** Node.js, TypeScript, Express 5, SQLite (`better-sqlite3`), JWT (`jsonwebtoken`), `bcryptjs`
@@ -77,10 +79,13 @@ npm run test:coverage
 
 ## Test Report
 
-Executed `npm run test:coverage` in `backend/`:
+### Backend (`npm run test:coverage` in `backend/`)
+- **Test Suites:** `4 passed, 4 total` (`tests/auth.test.ts`, `tests/events.test.ts`, `tests/bookings.test.ts`, `tests/sqlJsAdapter.test.ts`)
+- **Tests:** `25 passed, 25 total`
 
-- **Test Suites:** `3 passed, 3 total` (`tests/auth.test.ts`, `tests/events.test.ts`, `tests/bookings.test.ts`)
-- **Tests:** `24 passed, 24 total`
+### Frontend (`npm test` in `frontend/`)
+- **Test Files:** `6 passed (6)` (`ETicketCard.test.tsx`, `AuthPage.test.tsx`, `EventsDashboard.test.tsx`, `MyBookingsPage.test.tsx`, `ProfileSettingsPage.test.tsx`, `AppRouting.test.tsx`)
+- **Tests:** `14 passed (14)`
 
 | File | % Stmts | % Branch | % Funcs | % Lines |
 | --- | --- | --- | --- | --- |
@@ -100,7 +105,14 @@ Executed `npm run test:coverage` in `backend/`:
 
 ## Screenshots
 
-> Add screenshots of the running application (Login/Register, Events Dashboard, Booking Modal, My Bookings, and Admin Panel) before final submission.
+### Landing Page
+![Landing Page](docs/screenshots/landing.jpg)
+
+### Events Dashboard & Search Filters
+![Events Dashboard](docs/screenshots/events-dashboard.jpg)
+
+### My Bookings (Digital E-Tickets)
+![E-Tickets Page](docs/screenshots/e-tickets.jpg)
 
 ---
 
