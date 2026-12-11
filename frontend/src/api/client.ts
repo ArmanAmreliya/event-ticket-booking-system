@@ -2,6 +2,22 @@ import type { AuthResponse, BookingWithEvent, EventItem, UserRole } from '../typ
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
+function getFriendlyStatusMessage(status: number): string {
+  if (status >= 500) {
+    return `Server is temporarily unavailable (${status}). Make sure the backend service is running and try again.`;
+  }
+  if (status === 404) {
+    return 'The requested service endpoint could not be found (404).';
+  }
+  if (status === 401) {
+    return 'Invalid credentials or your session has expired. Please sign in again.';
+  }
+  if (status === 403) {
+    return 'You do not have permission to perform this action.';
+  }
+  return `Request failed with status ${status}. Please try again.`;
+}
+
 async function request<T>(
   endpoint: string,
   options: RequestInit = {},
@@ -16,15 +32,33 @@ async function request<T>(
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${API_BASE}${endpoint}`, {
-    ...options,
-    headers,
-  });
-
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.error || `Request failed with status ${res.status}`);
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${endpoint}`, {
+      ...options,
+      headers,
+    });
+  } catch {
+    throw new Error(
+      'Unable to reach the server. Please check your internet connection or ensure the backend is running.'
+    );
   }
+
+  const rawText = await res.text();
+  let data: { error?: string; message?: string } = {};
+  if (rawText) {
+    try {
+      data = JSON.parse(rawText) as { error?: string; message?: string };
+    } catch {
+      data = {};
+    }
+  }
+
+  if (!res.ok) {
+    const serverMsg = data.error || data.message;
+    throw new Error(serverMsg || getFriendlyStatusMessage(res.status));
+  }
+
   return data as T;
 }
 

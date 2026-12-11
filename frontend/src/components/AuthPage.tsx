@@ -8,12 +8,14 @@ interface AuthPageProps {
   initialMode?: 'login' | 'register';
   onBack: () => void;
   onAuthSuccess: (auth: AuthResponse) => void;
+  onNotify?: (msg: string, type?: 'success' | 'error') => void;
 }
 
 export const AuthPage: React.FC<AuthPageProps> = ({
   initialMode = 'login',
   onBack,
   onAuthSuccess,
+  onNotify,
 }) => {
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
 
@@ -37,9 +39,15 @@ export const AuthPage: React.FC<AuthPageProps> = ({
         mode === 'login'
           ? await api.login({ email, password })
           : await api.register({ name, email, password, role });
+      onNotify?.(
+        mode === 'login' ? `Welcome back, ${data.user.name}!` : `Account created for ${data.user.name}!`,
+        'success'
+      );
       onAuthSuccess(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Authentication failed');
+      const msg = err instanceof Error ? err.message : 'Authentication failed. Please try again.';
+      setError(msg);
+      onNotify?.(msg, 'error');
     } finally {
       setLoading(false);
     }

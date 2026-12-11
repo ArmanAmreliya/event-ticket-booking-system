@@ -7,7 +7,17 @@ import {
   Routes,
   useNavigate,
 } from 'react-router-dom';
-import { CalendarDots, GearSix, House, ShieldCheck, SignOut, Ticket } from '@phosphor-icons/react';
+import {
+  CalendarDots,
+  CheckCircle,
+  GearSix,
+  House,
+  ShieldCheck,
+  SignOut,
+  Ticket,
+  WarningCircle,
+  X,
+} from '@phosphor-icons/react';
 import type { AuthResponse, User } from './types';
 import { LandingPage } from './components/LandingPage';
 import { AuthPage } from './components/AuthPage';
@@ -20,11 +30,10 @@ import { FullTicketLogo } from './components/icons/BrandMark';
 interface AuthenticatedShellProps {
   user: User;
   onLogout: () => void;
-  toast: { msg: string; type: 'success' | 'error' } | null;
   children: React.ReactNode;
 }
 
-function AuthenticatedShell({ user, onLogout, toast, children }: AuthenticatedShellProps) {
+function AuthenticatedShell({ user, onLogout, children }: AuthenticatedShellProps) {
   const navPillClass = ({ isActive }: { isActive: boolean }) =>
     `px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-2 transition cursor-pointer ${
       isActive ? 'bg-[#0D0E1E] text-white' : 'text-slate-600 hover:text-[#0D0E1E]'
@@ -141,19 +150,6 @@ function AuthenticatedShell({ user, onLogout, toast, children }: AuthenticatedSh
           </NavLink>
         </div>
       </div>
-
-      {/* Toast Notification */}
-      {toast && (
-        <div className="fixed bottom-24 md:bottom-6 right-5 z-50 animate-fade-up">
-          <div
-            className={`px-5 py-3 rounded-full shadow-xl text-sm font-semibold text-white ${
-              toast.type === 'success' ? 'bg-[#0D0E1E]' : 'bg-red-600'
-            }`}
-          >
-            {toast.msg}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
@@ -193,112 +189,146 @@ export function App() {
   const isAuthenticated = Boolean(token && user);
 
   return (
-    <Routes>
-      {/* Public Routes */}
-      <Route
-        path="/"
-        element={
-          isAuthenticated ? (
-            <Navigate to="/events" replace />
-          ) : (
-            <LandingPage onGetStarted={(mode) => navigate(`/${mode}`)} />
-          )
-        }
-      />
-      <Route
-        path="/login"
-        element={
-          isAuthenticated ? (
-            <Navigate to="/events" replace />
-          ) : (
-            <AuthPage
-              initialMode="login"
-              onBack={() => navigate('/')}
-              onAuthSuccess={handleAuthSuccess}
-            />
-          )
-        }
-      />
-      <Route
-        path="/register"
-        element={
-          isAuthenticated ? (
-            <Navigate to="/events" replace />
-          ) : (
-            <AuthPage
-              initialMode="register"
-              onBack={() => navigate('/')}
-              onAuthSuccess={handleAuthSuccess}
-            />
-          )
-        }
-      />
-
-      {/* Protected Routes */}
-      <Route
-        path="/events"
-        element={
-          isAuthenticated && token && user ? (
-            <AuthenticatedShell user={user} onLogout={handleLogout} toast={toast}>
-              <EventsDashboard
-                token={token}
-                userName={user.name}
+    <>
+      <Routes>
+        {/* Public Routes */}
+        <Route
+          path="/"
+          element={
+            isAuthenticated ? (
+              <Navigate to="/events" replace />
+            ) : (
+              <LandingPage onGetStarted={(mode) => navigate(`/${mode}`)} />
+            )
+          }
+        />
+        <Route
+          path="/login"
+          element={
+            isAuthenticated ? (
+              <Navigate to="/events" replace />
+            ) : (
+              <AuthPage
+                initialMode="login"
+                onBack={() => navigate('/')}
+                onAuthSuccess={handleAuthSuccess}
                 onNotify={notify}
-                onGoToBookings={() => navigate('/bookings')}
               />
-            </AuthenticatedShell>
-          ) : (
-            <Navigate to="/login" replace />
-          )
-        }
-      />
-      <Route
-        path="/bookings"
-        element={
-          isAuthenticated && token && user ? (
-            <AuthenticatedShell user={user} onLogout={handleLogout} toast={toast}>
-              <MyBookingsPage token={token} onNotify={notify} />
-            </AuthenticatedShell>
-          ) : (
-            <Navigate to="/login" replace />
-          )
-        }
-      />
-      <Route
-        path="/admin"
-        element={
-          isAuthenticated && token && user ? (
-            user.role === 'admin' ? (
-              <AuthenticatedShell user={user} onLogout={handleLogout} toast={toast}>
-                <AdminPanel token={token} onNotify={notify} />
+            )
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            isAuthenticated ? (
+              <Navigate to="/events" replace />
+            ) : (
+              <AuthPage
+                initialMode="register"
+                onBack={() => navigate('/')}
+                onAuthSuccess={handleAuthSuccess}
+                onNotify={notify}
+              />
+            )
+          }
+        />
+
+        {/* Protected Routes */}
+        <Route
+          path="/events"
+          element={
+            isAuthenticated && token && user ? (
+              <AuthenticatedShell user={user} onLogout={handleLogout}>
+                <EventsDashboard
+                  token={token}
+                  userName={user.name}
+                  onNotify={notify}
+                  onGoToBookings={() => navigate('/bookings')}
+                />
               </AuthenticatedShell>
             ) : (
-              <Navigate to="/events" replace />
+              <Navigate to="/login" replace />
             )
-          ) : (
-            <Navigate to="/login" replace />
-          )
-        }
-      />
-      <Route
-        path="/settings"
-        element={
-          isAuthenticated && token && user ? (
-            <AuthenticatedShell user={user} onLogout={handleLogout} toast={toast}>
-              <ProfileSettingsPage user={user} onLogout={handleLogout} onNotify={notify} />
-            </AuthenticatedShell>
-          ) : (
-            <Navigate to="/login" replace />
-          )
-        }
-      />
+          }
+        />
+        <Route
+          path="/bookings"
+          element={
+            isAuthenticated && token && user ? (
+              <AuthenticatedShell user={user} onLogout={handleLogout}>
+                <MyBookingsPage token={token} onNotify={notify} />
+              </AuthenticatedShell>
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            isAuthenticated && token && user ? (
+              user.role === 'admin' ? (
+                <AuthenticatedShell user={user} onLogout={handleLogout}>
+                  <AdminPanel token={token} onNotify={notify} />
+                </AuthenticatedShell>
+              ) : (
+                <Navigate to="/events" replace />
+              )
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            isAuthenticated && token && user ? (
+              <AuthenticatedShell user={user} onLogout={handleLogout}>
+                <ProfileSettingsPage user={user} onLogout={handleLogout} onNotify={notify} />
+              </AuthenticatedShell>
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
 
-      {/* Fallback */}
-      <Route
-        path="*"
-        element={<Navigate to={isAuthenticated ? '/events' : '/'} replace />}
-      />
-    </Routes>
+        {/* Fallback */}
+        <Route
+          path="*"
+          element={<Navigate to={isAuthenticated ? '/events' : '/'} replace />}
+        />
+      </Routes>
+
+      {/* Global Toast Notification (works on public & protected pages) */}
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-24 md:bottom-6 right-5 z-50 max-w-sm animate-fade-up"
+        >
+          <div
+            className={`px-4 py-3 rounded-2xl shadow-2xl text-sm font-semibold text-white flex items-center gap-2.5 ${
+              toast.type === 'success' ? 'bg-[#0D0E1E]' : 'bg-red-600'
+            }`}
+          >
+            {toast.type === 'success' ? (
+              <CheckCircle weight="fill" className="w-5 h-5 text-[#6FE3B0] shrink-0" />
+            ) : (
+              <WarningCircle weight="fill" className="w-5 h-5 text-white shrink-0" />
+            )}
+            <span className="flex-1 leading-snug">{toast.msg}</span>
+            <button
+              type="button"
+              onClick={() => setToast(null)}
+              className="p-1 rounded-full hover:bg-white/15 transition cursor-pointer"
+              aria-label="Dismiss notification"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
