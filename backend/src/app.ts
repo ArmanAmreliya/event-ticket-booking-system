@@ -33,6 +33,7 @@ export function createApp(db: Database.Database): Express {
   const bookingService = new BookingService(db);
 
   app.get('/api/health', (_req: Request, res: Response) => {
+    db.prepare('SELECT 1').get();
     res.status(200).json({ status: 'ok' });
   });
 
@@ -40,13 +41,25 @@ export function createApp(db: Database.Database): Express {
   app.use('/api/events', createEventRouter(eventService, bookingService));
   app.use('/api/bookings', createBookingRouter(bookingService));
 
+  // Unknown API endpoint handler
+  app.use('/api', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API endpoint not found' });
+  });
+
   // Global error handler
   app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
     if (err instanceof AppError) {
       res.status(err.statusCode).json({ error: err.message });
       return;
     }
-    res.status(500).json({ error: 'Internal server error' });
+
+    if (err instanceof SyntaxError && 'status' in err && (err as { status?: number }).status === 400) {
+      res.status(400).json({ error: 'Invalid JSON request body' });
+      return;
+    }
+
+    console.error('[API Error]', err);
+    res.status(500).json({ error: 'Internal server error. Please try again later.' });
   });
 
   return app;
