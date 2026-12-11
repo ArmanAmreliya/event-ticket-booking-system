@@ -68,6 +68,11 @@ cd backend
 npm run test:coverage
 ```
 
+### 4. Deploying to Vercel (Frontend + Backend)
+1. Import the GitHub repository directly on [Vercel](https://vercel.com/new) with the **Root Directory** set to `.` (default).
+2. Add the environment variable `JWT_SECRET` (any strong random string) in **Project Settings → Environment Variables**.
+3. Click **Deploy** — Vercel uses `vercel.json` to build the React SPA (`frontend/dist`) and serve the Express API from `api/index.ts` (`/api/*`).
+
 ---
 
 ## Test Report
