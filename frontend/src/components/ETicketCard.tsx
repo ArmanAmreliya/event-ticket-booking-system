@@ -1,5 +1,6 @@
 import React from 'react';
 import { Calendar, Clock, MapPin, Ticket, XCircle } from 'lucide-react';
+import { getEventOrganizer, getEventPhoto } from '../data/catalogMeta';
 
 export interface ETicketCardProps {
   orderId: string;
@@ -46,33 +47,41 @@ export const ETicketCard: React.FC<ETicketCardProps> = ({
   });
 
   const isConfirmed = status === 'confirmed';
+  const photoUrl = getEventPhoto(eventCode, category);
+  const organizer = getEventOrganizer(category);
 
   return (
     <div
       className={`rounded-[26px] overflow-hidden shadow-lg transition-all duration-300 ${
         isConfirmed
-          ? 'bg-[#6C7CF8] text-white shadow-[#6C7CF8]/20'
+          ? 'bg-[#6C7CF8] text-white shadow-[#6C7CF8]/25'
           : 'bg-slate-200 text-slate-600 shadow-slate-300/30'
       }`}
     >
-      {/* Top Event Header */}
-      <div className={compact ? 'p-5 pb-4' : 'p-6 pb-5'}>
-        <div className="flex items-center justify-between gap-2 mb-3">
+      {/* Top Photo Banner inside E-Ticket */}
+      <div className={compact ? 'p-4 pb-0' : 'p-5 pb-0'}>
+        <div className="relative h-36 w-full rounded-2xl overflow-hidden bg-black/15">
+          <img
+            src={photoUrl}
+            alt={eventName}
+            className={`w-full h-full object-cover ${!isConfirmed ? 'grayscale opacity-70' : ''}`}
+          />
           <span
-            className={`px-3 py-1 rounded-full text-xs font-semibold capitalize ${
-              isConfirmed ? 'bg-white/20 text-white' : 'bg-slate-300/80 text-slate-700'
+            className={`absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold capitalize backdrop-blur-md ${
+              isConfirmed ? 'bg-[#0D0E1E]/75 text-white' : 'bg-slate-800/75 text-white'
             }`}
           >
             {category} • {status}
           </span>
-          <span
-            className={`text-xs font-mono ${isConfirmed ? 'text-white/80' : 'text-slate-500'}`}
-          >
-            {eventCode}
-          </span>
         </div>
+      </div>
 
-        <h3 className={`${compact ? 'text-lg' : 'text-xl'} font-bold tracking-tight mb-4`}>
+      {/* Event Details */}
+      <div className={compact ? 'p-5 pb-4' : 'p-6 pb-5'}>
+        <p className={`text-xs font-medium ${isConfirmed ? 'text-white/75' : 'text-slate-500'}`}>
+          {organizer}
+        </p>
+        <h3 className={`${compact ? 'text-lg' : 'text-xl'} font-bold tracking-tight mt-0.5 mb-4`}>
           {eventName}
         </h3>
 
@@ -97,7 +106,7 @@ export const ETicketCard: React.FC<ETicketCardProps> = ({
           </div>
           <div>
             <p className={`text-[11px] uppercase tracking-wider ${isConfirmed ? 'text-white/70' : 'text-slate-500'}`}>
-              Tickets
+              Check In Type
             </p>
             <p className="font-semibold flex items-center gap-1.5 mt-0.5">
               <Ticket className="w-3.5 h-3.5 opacity-80" />
