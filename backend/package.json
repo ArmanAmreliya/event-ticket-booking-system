@@ -16,6 +16,9 @@
   "author": "",
   "license": "ISC",
   "description": "",
+  "allowScripts": {
+    "better-sqlite3": true
+  },
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^12.11.1",
