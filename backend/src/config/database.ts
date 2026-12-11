@@ -19,7 +19,11 @@ export function createDatabase(dbPath?: string): Database.Database {
   }
 
   const db = new Database(resolvedPath);
-  db.pragma('journal_mode = WAL');
+  try {
+    db.pragma('journal_mode = WAL');
+  } catch {
+    // Fallback cleanly if WAL mode is unsupported on the host filesystem
+  }
   db.pragma('foreign_keys = ON');
 
   initializeSchema(db);
