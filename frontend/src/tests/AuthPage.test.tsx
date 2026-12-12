@@ -55,4 +55,25 @@ describe('AuthPage (TDD)', () => {
     expect(screen.getByPlaceholderText('Feronica Chen')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /create account/i })).toBeInTheDocument();
   });
+
+  it('shows a clear error message and triggers onNotify when login fails', async () => {
+    // 1. Arrange: mock API failure
+    vi.mocked(api.login).mockRejectedValueOnce(new Error('Invalid email or password'));
+    const onNotify = vi.fn();
+
+    render(<AuthPage onBack={vi.fn()} onAuthSuccess={vi.fn()} onNotify={onNotify} />);
+
+    // 2. Act: submit credentials
+    fireEvent.change(screen.getByPlaceholderText('you@example.com'), {
+      target: { value: 'wrong@example.com' },
+    });
+    fireEvent.change(screen.getByPlaceholderText('Minimum 6 characters'), {
+      target: { value: 'wrongpass' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /continue to events/i }));
+
+    // 3. Assert: error appears inline and via toast callback
+    expect(await screen.findByText('Invalid email or password')).toBeInTheDocument();
+    expect(onNotify).toHaveBeenCalledWith('Invalid email or password', 'error');
+  });
 });

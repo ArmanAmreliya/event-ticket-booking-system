@@ -112,4 +112,52 @@ describe('EventsDashboard (TDD)', () => {
       ).toBeInTheDocument();
     });
   });
+
+  it('allows bookmarking an event and filtering by Saved', async () => {
+    // 1. Arrange: two upcoming events
+    vi.mocked(api.getEvents).mockResolvedValueOnce([
+      {
+        id: 1,
+        event_code: 'MUS-2026-01',
+        name: 'First Concert',
+        venue: 'Arena A',
+        category: 'concert',
+        date_time: futureIso,
+        ticket_price: 50,
+        seats_available: 20,
+        created_at: new Date().toISOString(),
+      },
+      {
+        id: 2,
+        event_code: 'ART-2026-02',
+        name: 'Second Show',
+        venue: 'Hall B',
+        category: 'theatre',
+        date_time: futureIso,
+        ticket_price: 40,
+        seats_available: 15,
+        created_at: new Date().toISOString(),
+      },
+    ]);
+
+    render(
+      <EventsDashboard
+        token="test-token"
+        userName="Feronica"
+        onNotify={vi.fn()}
+        onGoToBookings={vi.fn()}
+      />
+    );
+
+    await screen.findByText('First Concert');
+
+    // 2. Act: bookmark only the first event, then click Saved filter
+    const saveButtons = screen.getAllByLabelText(/save event/i);
+    fireEvent.click(saveButtons[0]);
+    fireEvent.click(screen.getByRole('button', { name: /saved \(1\)/i }));
+
+    // 3. Assert: only the saved event remains visible
+    expect(screen.getByText('First Concert')).toBeInTheDocument();
+    expect(screen.queryByText('Second Show')).not.toBeInTheDocument();
+  });
 });

@@ -60,4 +60,42 @@ describe('MyBookingsPage (TDD)', () => {
       expect(screen.queryByText('Upcoming Concert')).not.toBeInTheDocument();
     });
   });
+
+  it('cancels an upcoming booking and notifies the user', async () => {
+    // 1. Arrange
+    const futureIso = new Date(Date.now() + 5 * 86400000).toISOString();
+    const booking = {
+      id: 7,
+      user_id: 1,
+      event_id: 10,
+      tickets: 2,
+      total_price: 150,
+      booking_time: new Date().toISOString(),
+      status: 'confirmed' as const,
+      event_code: 'MUS-2026-01',
+      event_name: 'Upcoming Concert',
+      venue: 'Arena',
+      category: 'concert',
+      event_date_time: futureIso,
+    };
+
+    vi.mocked(api.getMyBookings).mockResolvedValue([booking]);
+    vi.mocked(api.cancelBooking).mockResolvedValueOnce({ ...booking, status: 'cancelled' });
+    const onNotify = vi.fn();
+
+    render(<MyBookingsPage token="test-token" onNotify={onNotify} />);
+    await screen.findByText('Upcoming Concert');
+
+    // 2. Act: click Cancel Booking
+    fireEvent.click(screen.getByRole('button', { name: /cancel booking/i }));
+
+    // 3. Assert
+    await waitFor(() => {
+      expect(api.cancelBooking).toHaveBeenCalledWith('test-token', 7);
+      expect(onNotify).toHaveBeenCalledWith(
+        'Booking #7 cancelled and seats restored.',
+        'success'
+      );
+    });
+  });
 });
