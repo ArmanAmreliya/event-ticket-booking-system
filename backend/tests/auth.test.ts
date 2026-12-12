@@ -61,6 +61,29 @@ describe('Auth API (/api/auth)', () => {
       expect(res.status).toBe(400);
       expect(res.body.error).toBeDefined();
     });
+
+    it('allows registering an admin user when role is admin', async () => {
+      const res = await request(app).post('/api/auth/register').send({
+        name: 'Admin Alice',
+        email: 'admin-alice@example.com',
+        password: 'password123',
+        role: 'admin',
+      });
+
+      expect(res.status).toBe(201);
+      expect(res.body.user.role).toBe('admin');
+    });
+
+    it('rejects invalid email format with 400', async () => {
+      const res = await request(app).post('/api/auth/register').send({
+        name: 'Bad Email',
+        email: 'not-an-email',
+        password: 'password123',
+      });
+
+      expect(res.status).toBe(400);
+      expect(res.body.error).toMatch(/valid email/i);
+    });
   });
 
   describe('POST /api/auth/login', () => {
@@ -104,6 +127,15 @@ describe('Auth API (/api/auth)', () => {
       });
 
       expect(res.status).toBe(401);
+      expect(res.body.error).toBeDefined();
+    });
+
+    it('rejects missing email or password on login with 400', async () => {
+      const res = await request(app).post('/api/auth/login').send({
+        email: 'alice@example.com',
+      });
+
+      expect(res.status).toBe(400);
       expect(res.body.error).toBeDefined();
     });
   });

@@ -203,5 +203,44 @@ describe('Bookings API (/api/events/:id/book & /api/bookings)', () => {
         .set('Authorization', `Bearer ${userToken}`);
       expect(doubleCancelRes.status).toBe(400);
     });
+
+    it('rejects unauthenticated access to /api/bookings/me with 401', async () => {
+      const res = await request(app).get('/api/bookings/me');
+      expect(res.status).toBe(401);
+    });
+
+    it('returns 404 when booking a non-existent event or cancelling missing booking', async () => {
+      const bookMissing = await request(app)
+        .post('/api/events/99999/book')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ tickets: 1 });
+      expect(bookMissing.status).toBe(404);
+
+      const cancelMissing = await request(app)
+        .post('/api/bookings/99999/cancel')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(cancelMissing.status).toBe(404);
+    });
+
+    it('rejects cancelling a booking after the event has already started', async () => {
+      // Arrange: book a future event, then simulate the event date passing
+      const bookRes = await request(app)
+        .post(`/api/events/${futureEventId}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ tickets: 1 });
+      const bookingId = bookRes.body.id;
+
+      ctx.db
+        .prepare('UPDATE events SET date_time = ? WHERE id = ?')
+        .run(pastDate(1), futureEventId);
+
+      // Act: try to cancel after event start time
+      const cancelRes = await request(app)
+        .post(`/api/bookings/${bookingId}/cancel`)
+        .set('Authorization', `Bearer ${userToken}`);
+
+      // Assert: rejected with 400
+      expect(cancelRes.status).toBe(400);
+    });
   });
 });

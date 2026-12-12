@@ -212,6 +212,18 @@ describe('Events API (/api/events)', () => {
       expect(res.body).toHaveLength(1);
       expect(res.body[0].event_code).toBe('S-2');
     });
+
+    it('filters events by minPrice and date range', async () => {
+      const startDate = futureDate(6);
+      const endDate = futureDate(10);
+      const res = await request(app)
+        .get(`/api/events/search?minPrice=100&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`)
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body).toHaveLength(1);
+      expect(res.body[0].event_code).toBe('S-3');
+    });
   });
 
   describe('PUT /api/events/:id & DELETE /api/events/:id & POST /api/events/:id/add-seats', () => {
@@ -287,6 +299,41 @@ describe('Events API (/api/events)', () => {
         .get('/api/events')
         .set('Authorization', `Bearer ${userToken}`);
       expect(listRes.body).toHaveLength(0);
+    });
+
+    it('rejects invalid event ID with 400 and non-existent ID with 404', async () => {
+      const badIdRes = await request(app)
+        .put('/api/events/abc')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ name: 'Test' });
+      expect(badIdRes.status).toBe(400);
+
+      const missingRes = await request(app)
+        .delete('/api/events/99999')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(missingRes.status).toBe(404);
+    });
+
+    it('rejects non-admin users from deleting or adding seats (403)', async () => {
+      const addSeatsRes = await request(app)
+        .post(`/api/events/${eventId}/add-seats`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ seats: 10 });
+      expect(addSeatsRes.status).toBe(403);
+
+      const deleteRes = await request(app)
+        .delete(`/api/events/${eventId}`)
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(deleteRes.status).toBe(403);
+    });
+
+    it('rejects invalid seat count when adding seats (400)', async () => {
+      const res = await request(app)
+        .post(`/api/events/${eventId}/add-seats`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: -5 });
+
+      expect(res.status).toBe(400);
     });
   });
 });
