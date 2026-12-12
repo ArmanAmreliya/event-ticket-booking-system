@@ -79,27 +79,32 @@ npm run test:coverage
 
 ## Test Report
 
+See [docs/TDD_GUIDE.md](docs/TDD_GUIDE.md) for a simple step-by-step guide and templates for writing new backend and frontend tests.
+
 ### Backend (`npm run test:coverage` in `backend/`)
-- **Test Suites:** `4 passed, 4 total` (`tests/auth.test.ts`, `tests/events.test.ts`, `tests/bookings.test.ts`, `tests/sqlJsAdapter.test.ts`)
-- **Tests:** `25 passed, 25 total`
+- **Test Suites:** `5 passed, 5 total` (`tests/health.test.ts`, `tests/auth.test.ts`, `tests/events.test.ts`, `tests/bookings.test.ts`, `tests/sqlJsAdapter.test.ts`)
+- **Tests:** `38 passed, 38 total`
 
 ### Frontend (`npm test` in `frontend/`)
-- **Test Files:** `6 passed (6)` (`ETicketCard.test.tsx`, `AuthPage.test.tsx`, `EventsDashboard.test.tsx`, `MyBookingsPage.test.tsx`, `ProfileSettingsPage.test.tsx`, `AppRouting.test.tsx`)
-- **Tests:** `14 passed (14)`
+- **Test Files:** `8 passed (8)` (`LandingPage.test.tsx`, `AuthPage.test.tsx`, `EventsDashboard.test.tsx`, `ETicketCard.test.tsx`, `MyBookingsPage.test.tsx`, `AdminPanel.test.tsx`, `ProfileSettingsPage.test.tsx`, `AppRouting.test.tsx`)
+- **Tests:** `22 passed (22)`
 
 | File | % Stmts | % Branch | % Funcs | % Lines |
 | --- | --- | --- | --- | --- |
-| **All files** | **89.61** | **76.21** | **97.56** | **89.61** |
-| `src/app.ts` | 93.33 | 50.00 | 75.00 | 93.33 |
-| `src/config/database.ts` | 92.85 | 40.00 | 100.00 | 92.85 |
+| **All files** | **93.79** | **80.90** | **98.21** | **93.76** |
+| `src/app.ts` | 94.59 | 85.71 | 100.00 | 94.59 |
+| `src/config/database.ts` | 93.75 | 42.85 | 100.00 | 93.75 |
+| `src/config/schema.ts` | 100.00 | 100.00 | 100.00 | 100.00 |
+| `src/config/seed.ts` | 93.33 | 33.33 | 100.00 | 93.33 |
+| `src/config/sqlJsAdapter.ts` | 88.40 | 52.00 | 90.90 | 88.05 |
 | `src/middleware/authMiddleware.ts` | 94.73 | 100.00 | 100.00 | 94.73 |
 | `src/routes/authRoutes.ts` | 100.00 | 100.00 | 100.00 | 100.00 |
 | `src/routes/bookingRoutes.ts` | 94.44 | 100.00 | 100.00 | 94.44 |
-| `src/routes/eventRoutes.ts` | 91.66 | 77.77 | 100.00 | 91.66 |
-| `src/services/authService.ts` | 92.30 | 86.95 | 100.00 | 92.30 |
-| `src/services/bookingService.ts` | 91.42 | 85.00 | 100.00 | 91.42 |
-| `src/services/eventService.ts` | 80.95 | 72.15 | 100.00 | 80.95 |
-| `src/utils/parseId.ts` | 85.71 | 57.14 | 100.00 | 85.71 |
+| `src/routes/eventRoutes.ts` | 95.83 | 100.00 | 100.00 | 95.83 |
+| `src/services/authService.ts` | 97.43 | 95.65 | 100.00 | 97.43 |
+| `src/services/bookingService.ts` | 100.00 | 100.00 | 100.00 | 100.00 |
+| `src/services/eventService.ts` | 90.47 | 79.74 | 100.00 | 90.47 |
+| `src/utils/parseId.ts` | 100.00 | 71.42 | 100.00 | 100.00 |
 
 ---
 
