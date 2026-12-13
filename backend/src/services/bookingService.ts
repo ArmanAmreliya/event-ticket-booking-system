@@ -1,4 +1,4 @@
-import Database from 'better-sqlite3';
+import type { Store } from '../config/store';
 import { AppError } from '../app';
 import { Booking, Event } from '../types';
 
@@ -11,19 +11,19 @@ export interface BookingWithEvent extends Booking {
 }
 
 export class BookingService {
-  constructor(private readonly db: Database.Database) {}
+  constructor(private readonly db: Store) {}
 
   /**
    * Books tickets for an upcoming event inside an atomic transaction.
    * Validates whole-number ticket count, seat availability, and future event date.
    */
-  public bookTickets(userId: number, eventId: number, tickets: number): Booking {
+  public async bookTickets(userId: number, eventId: number, tickets: number): Promise<Booking> {
     if (!Number.isInteger(tickets) || tickets < 1) {
       throw new AppError('Number of tickets must be a whole number of at least 1', 400);
     }
 
-    const executeBooking = this.db.transaction(() => {
-      const event = this.db
+    return this.db.atomic(async db => {
+      const event = await db
         .prepare('SELECT * FROM events WHERE id = ?')
         .get(eventId) as Event | undefined;
 
@@ -42,30 +42,30 @@ export class BookingService {
       const totalPrice = Number((event.ticket_price * tickets).toFixed(2));
       const bookingTime = new Date().toISOString();
 
-      this.db
+      await db
         .prepare('UPDATE events SET seats_available = seats_available - ? WHERE id = ?')
         .run(tickets, eventId);
 
-      const result = this.db
+      const result = await db
         .prepare(
           `INSERT INTO bookings (user_id, event_id, tickets, total_price, booking_time, status)
            VALUES (?, ?, ?, ?, ?, 'confirmed')`
         )
         .run(userId, eventId, tickets, totalPrice, bookingTime);
 
-      return this.db
+      return await db
         .prepare('SELECT * FROM bookings WHERE id = ?')
         .get(Number(result.lastInsertRowid)) as Booking;
     });
 
-    return executeBooking();
+
   }
 
   /**
    * Returns all bookings made by the given user, enriched with event details.
    */
-  public getUserBookings(userId: number): BookingWithEvent[] {
-    return this.db
+  public async getUserBookings(userId: number): Promise<BookingWithEvent[]> {
+    return await this.db
       .prepare(
         `SELECT b.*, e.event_code, e.name AS event_name, e.venue, e.category, e.date_time AS event_date_time
          FROM bookings b
@@ -80,9 +80,9 @@ export class BookingService {
    * Cancels a confirmed booking owned by the user before the event starts
    * and restores the booked tickets back to the event's available seats.
    */
-  public cancelBooking(userId: number, bookingId: number): Booking {
-    const executeCancel = this.db.transaction(() => {
-      const booking = this.db
+  public async cancelBooking(userId: number, bookingId: number): Promise<Booking> {
+    return this.db.atomic(async db => {
+      const booking = await db
         .prepare('SELECT * FROM bookings WHERE id = ?')
         .get(bookingId) as Booking | undefined;
 
@@ -98,7 +98,7 @@ export class BookingService {
         throw new AppError('Booking has already been cancelled', 400);
       }
 
-      const event = this.db
+      const event = await db
         .prepare('SELECT date_time FROM events WHERE id = ?')
         .get(booking.event_id) as { date_time: string } | undefined;
 
@@ -106,19 +106,19 @@ export class BookingService {
         throw new AppError('Cannot cancel a booking after the event has started', 400);
       }
 
-      this.db
+      await db
         .prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?")
         .run(bookingId);
 
-      this.db
+      await db
         .prepare('UPDATE events SET seats_available = seats_available + ? WHERE id = ?')
         .run(booking.tickets, booking.event_id);
 
-      return this.db
+      return await db
         .prepare('SELECT * FROM bookings WHERE id = ?')
         .get(bookingId) as Booking;
     });
 
-    return executeCancel();
+
   }
 }

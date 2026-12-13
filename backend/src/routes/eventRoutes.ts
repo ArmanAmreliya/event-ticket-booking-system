@@ -12,18 +12,18 @@ export function createEventRouter(
 
   router.use(authenticate);
 
-  router.get('/', (_req: Request, res: Response, next: NextFunction) => {
+  router.get('/', async (_req: Request, res: Response, next: NextFunction) => {
     try {
-      res.status(200).json(eventService.listUpcomingEvents());
+      res.status(200).json(await eventService.listUpcomingEvents());
     } catch (err) {
       next(err);
     }
   });
 
-  router.get('/search', (req: Request, res: Response, next: NextFunction) => {
+  router.get('/search', async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { name, venue, category, startDate, endDate, minPrice, maxPrice } = req.query;
-      const events = eventService.searchEvents({
+      const events = await eventService.searchEvents({
         name: typeof name === 'string' ? name : undefined,
         venue: typeof venue === 'string' ? venue : undefined,
         category: typeof category === 'string' ? category : undefined,
@@ -38,51 +38,51 @@ export function createEventRouter(
     }
   });
 
-  router.post('/', requireAdmin, (req: Request, res: Response, next: NextFunction) => {
+  router.post('/', requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const created = eventService.createEvent(req.body);
+      const created = await eventService.createEvent(req.body);
       res.status(201).json(created);
     } catch (err) {
       next(err);
     }
   });
 
-  router.put('/:id', requireAdmin, (req: Request, res: Response, next: NextFunction) => {
+  router.put('/:id', requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
     try {
       const id = parsePositiveId(req.params.id, 'event ID');
-      const updated = eventService.updateEvent(id, req.body);
+      const updated = await eventService.updateEvent(id, req.body);
       res.status(200).json(updated);
     } catch (err) {
       next(err);
     }
   });
 
-  router.delete('/:id', requireAdmin, (req: Request, res: Response, next: NextFunction) => {
+  router.delete('/:id', requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
     try {
       const id = parsePositiveId(req.params.id, 'event ID');
-      eventService.deleteEvent(id);
+      await eventService.deleteEvent(id);
       res.status(200).json({ message: 'Event deleted successfully' });
     } catch (err) {
       next(err);
     }
   });
 
-  router.post('/:id/add-seats', requireAdmin, (req: Request, res: Response, next: NextFunction) => {
+  router.post('/:id/add-seats', requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
     try {
       const id = parsePositiveId(req.params.id, 'event ID');
       const seats = Number(req.body?.seats);
-      const updated = eventService.addSeats(id, seats);
+      const updated = await eventService.addSeats(id, seats);
       res.status(200).json(updated);
     } catch (err) {
       next(err);
     }
   });
 
-  router.post('/:id/book', (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  router.post('/:id/book', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const eventId = parsePositiveId(req.params.id, 'event ID');
       const tickets = Number(req.body?.tickets);
-      const booking = bookingService.bookTickets(req.user!.userId, eventId, tickets);
+      const booking = await bookingService.bookTickets(req.user!.userId, eventId, tickets);
       res.status(201).json(booking);
     } catch (err) {
       next(err);

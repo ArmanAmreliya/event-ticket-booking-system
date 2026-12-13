@@ -1,4 +1,4 @@
-import Database from 'better-sqlite3';
+import type { Store } from '../config/store';
 import { AppError } from '../app';
 import { Event } from '../types';
 
@@ -33,12 +33,12 @@ export interface EventSearchFilters {
 }
 
 export class EventService {
-  constructor(private readonly db: Database.Database) {}
+  constructor(private readonly db: Store) {}
 
   /**
    * Creates a new event after validating required fields and unique event_code.
    */
-  public createEvent(input: CreateEventInput): Event {
+  public async createEvent(input: CreateEventInput): Promise<Event> {
     const eventCode = input.event_code?.trim();
     const name = input.name?.trim();
     const venue = input.venue?.trim();
@@ -66,7 +66,7 @@ export class EventService {
       throw new AppError('seats_available must be a non-negative whole number', 400);
     }
 
-    const duplicate = this.db
+    const duplicate = await this.db
       .prepare('SELECT id FROM events WHERE event_code = ?')
       .get(eventCode) as { id: number } | undefined;
 
@@ -75,22 +75,22 @@ export class EventService {
     }
 
     const createdAt = new Date().toISOString();
-    const result = this.db
+    const result = await this.db
       .prepare(
         `INSERT INTO events (event_code, name, venue, category, date_time, ticket_price, seats_available, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable, createdAt);
 
-    return this.getEventById(Number(result.lastInsertRowid));
+    return await this.getEventById(Number(result.lastInsertRowid));
   }
 
   /**
    * Lists all upcoming events ordered by date_time ascending.
    */
-  public listUpcomingEvents(): Event[] {
+  public async listUpcomingEvents(): Promise<Event[]> {
     const nowIso = new Date().toISOString();
-    return this.db
+    return await this.db
       .prepare('SELECT * FROM events WHERE date_time > ? ORDER BY date_time ASC')
       .all(nowIso) as Event[];
   }
@@ -98,7 +98,7 @@ export class EventService {
   /**
    * Searches events by name, venue, category, date range, and/or price range.
    */
-  public searchEvents(filters: EventSearchFilters): Event[] {
+  public async searchEvents(filters: EventSearchFilters): Promise<Event[]> {
     const conditions: string[] = [];
     const params: Array<string | number> = [];
 
@@ -132,7 +132,7 @@ export class EventService {
     }
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-    return this.db
+    return await this.db
       .prepare(`SELECT * FROM events ${whereClause} ORDER BY date_time ASC`)
       .all(...params) as Event[];
   }
@@ -140,8 +140,8 @@ export class EventService {
   /**
    * Updates an existing event's details while enforcing unique event_code.
    */
-  public updateEvent(id: number, input: UpdateEventInput): Event {
-    const existing = this.getEventById(id);
+  public async updateEvent(id: number, input: UpdateEventInput): Promise<Event> {
+    const existing = await this.getEventById(id);
 
     const nextCode = input.event_code !== undefined ? input.event_code.trim() : existing.event_code;
     if (!nextCode) {
@@ -149,7 +149,7 @@ export class EventService {
     }
 
     if (nextCode !== existing.event_code) {
-      const duplicate = this.db
+      const duplicate = await this.db
         .prepare('SELECT id FROM events WHERE event_code = ? AND id != ?')
         .get(nextCode, id) as { id: number } | undefined;
 
@@ -177,7 +177,7 @@ export class EventService {
       throw new AppError('seats_available must be a non-negative whole number', 400);
     }
 
-    this.db
+    await this.db
       .prepare(
         `UPDATE events
          SET event_code = ?, name = ?, venue = ?, category = ?, date_time = ?, ticket_price = ?, seats_available = ?
@@ -185,36 +185,36 @@ export class EventService {
       )
       .run(nextCode, nextName, nextVenue, nextCategory, nextDateTime, nextPrice, nextSeats, id);
 
-    return this.getEventById(id);
+    return await this.getEventById(id);
   }
 
   /**
    * Adds seats to an existing event.
    */
-  public addSeats(id: number, seats: number): Event {
+  public async addSeats(id: number, seats: number): Promise<Event> {
     if (!Number.isInteger(seats) || seats <= 0) {
       throw new AppError('seats must be a positive whole number', 400);
     }
 
-    this.getEventById(id);
+    await this.getEventById(id);
 
-    this.db
+    await this.db
       .prepare('UPDATE events SET seats_available = seats_available + ? WHERE id = ?')
       .run(seats, id);
 
-    return this.getEventById(id);
+    return await this.getEventById(id);
   }
 
   /**
    * Deletes an event by ID.
    */
-  public deleteEvent(id: number): void {
-    this.getEventById(id);
-    this.db.prepare('DELETE FROM events WHERE id = ?').run(id);
+  public async deleteEvent(id: number): Promise<void> {
+    await this.getEventById(id);
+    await this.db.prepare('DELETE FROM events WHERE id = ?').run(id);
   }
 
-  public getEventById(id: number): Event {
-    const event = this.db.prepare('SELECT * FROM events WHERE id = ?').get(id) as Event | undefined;
+  public async getEventById(id: number): Promise<Event> {
+    const event = await this.db.prepare('SELECT * FROM events WHERE id = ?').get(id) as Event | undefined;
     if (!event) {
       throw new AppError('Event not found', 404);
     }

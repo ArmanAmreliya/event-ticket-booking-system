@@ -1,3 +1,4 @@
+import { Store, sqliteStore } from './config/store';
 import express, { Express, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import Database from 'better-sqlite3';
@@ -22,7 +23,8 @@ export class AppError extends Error {
  * Builds and configures the Express application with all middleware and routes.
  * Accepting a Database instance enables dependency injection for clean testing.
  */
-export function createApp(db: Database.Database): Express {
+export function createApp(source: Database.Database | Store): Express {
+  const db = 'atomic' in source ? source : sqliteStore(source);
   const app = express();
 
   app.use(cors());
@@ -32,8 +34,8 @@ export function createApp(db: Database.Database): Express {
   const eventService = new EventService(db);
   const bookingService = new BookingService(db);
 
-  app.get('/api/health', (_req: Request, res: Response) => {
-    db.prepare('SELECT 1').get();
+  app.get('/api/health', async (_req: Request, res: Response) => {
+    await db.prepare('SELECT 1').get();
     res.status(200).json({ status: 'ok' });
   });
 

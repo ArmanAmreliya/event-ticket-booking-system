@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import Database from 'better-sqlite3';
+import type { Store } from '../config/store';
 import { AppError } from '../app';
 import { AuthPayload, User, UserRole } from '../types';
 
@@ -25,7 +25,7 @@ const JWT_SECRET = process.env.JWT_SECRET || 'dev_jwt_secret_key';
 const SALT_ROUNDS = 10;
 
 export class AuthService {
-  constructor(private readonly db: Database.Database) {}
+  constructor(private readonly db: Store) {}
 
   /**
    * Registers a new user, hashes their password, and returns a signed JWT.
@@ -34,7 +34,7 @@ export class AuthService {
     const name = input.name?.trim();
     const email = input.email?.trim().toLowerCase();
     const password = input.password;
-    const role: UserRole = input.role === 'admin' ? 'admin' : 'user';
+    const role: UserRole = !process.env.VERCEL && input.role === 'admin' ? 'admin' : 'user';
 
     if (!name || !email || !password) {
       throw new AppError('Name, email, and password are required', 400);
@@ -48,7 +48,7 @@ export class AuthService {
       throw new AppError('Password must be at least 6 characters long', 400);
     }
 
-    const existing = this.db
+    const existing = await this.db
       .prepare('SELECT id FROM users WHERE email = ?')
       .get(email) as { id: number } | undefined;
 
@@ -59,7 +59,7 @@ export class AuthService {
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
     const createdAt = new Date().toISOString();
 
-    const result = this.db
+    const result = await this.db
       .prepare(
         'INSERT INTO users (name, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)'
       )
@@ -90,7 +90,7 @@ export class AuthService {
       throw new AppError('Email and password are required', 400);
     }
 
-    const userRecord = this.db
+    const userRecord = await this.db
       .prepare('SELECT * FROM users WHERE email = ?')
       .get(email) as User | undefined;
 
