@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, EnvelopeSimple, Lock, ShieldCheck, User as UserIcon } from '@phosphor-icons/react';
+import { ArrowLeft, EnvelopeSimple, Lock, User as UserIcon } from '@phosphor-icons/react';
 import { FullTicketLogo } from './icons/BrandMark';
 import { api } from '../api/client';
-import type { AuthResponse, UserRole } from '../types';
+import type { AuthResponse } from '../types';
 
 interface AuthPageProps {
   initialMode?: 'login' | 'register';
@@ -26,7 +26,6 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<UserRole>('user');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -38,7 +37,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
       const data =
         mode === 'login'
           ? await api.login({ email, password })
-          : await api.register({ name, email, password, role });
+          : await api.register({ name, email, password, role: 'user' });
       onNotify?.(
         mode === 'login' ? `Welcome back, ${data.user.name}!` : `Account created for ${data.user.name}!`,
         'success'
@@ -177,24 +176,6 @@ export const AuthPage: React.FC<AuthPageProps> = ({
               </div>
             </div>
 
-            {mode === 'register' && (
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                  Account Role
-                </label>
-                <div className="relative">
-                  <ShieldCheck className="w-4 h-4 text-slate-400 absolute left-4 top-3.5" />
-                  <select
-                    value={role}
-                    onChange={(e) => setRole(e.target.value as UserRole)}
-                    className="w-full pl-11 pr-4 py-3 bg-[#F5F6FA] border border-slate-200 rounded-2xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6C7CF8]"
-                  >
-                    <option value="user">Customer (Discover & Book Tickets)</option>
-                    <option value="admin">Organizer / Admin (Manage Events)</option>
-                  </select>
-                </div>
-              </div>
-            )}
 
             <button
               type="submit"
