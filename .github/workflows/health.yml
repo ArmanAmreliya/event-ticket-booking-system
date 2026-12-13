@@ -1,0 +1,18 @@
+name: Production health
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      SITE: undefined
+    steps:
+      - name: Check frontend and database
+        run: |
+          curl -fsS --retry 2 --max-time 25 "$SITE/" -o site.html
+          grep -q 'id="root"' site.html
+          curl -fsS --retry 2 --max-time 25 "$SITE/api/health" | jq -e '.status == "ok"'

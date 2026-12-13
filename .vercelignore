@@ -1,0 +1,7 @@
+*.bundle
+prompts/
+docs/
+backend/data/
+**/coverage/
+**/dist/
+**/.env*
