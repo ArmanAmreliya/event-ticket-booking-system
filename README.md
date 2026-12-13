@@ -1,16 +1,16 @@
 # Event Ticket Booking System (TDD Kata)
 
-A full-stack **Event Ticket Booking System** built with **Node.js, TypeScript, Express, SQLite** on the backend and **React, TypeScript, Vite, Tailwind CSS** on the frontend, following **Test-Driven Development (Red-Green-Refactor)** and **SOLID** principles.
+A full-stack **Event Ticket Booking System** built with **Node.js, TypeScript, Express, PostgreSQL in production and SQLite locally** on the backend and **React, TypeScript, Vite, Tailwind CSS** on the frontend, following **Test-Driven Development (Red-Green-Refactor)** and **SOLID** principles.
 
 ## Overview
 
 Users can register, sign in, browse and search upcoming events, book tickets, and cancel their bookings before an event starts. Admin users can create, update, delete events, and add seat capacity.
 
-- **Live App (Vercel):** https://event-ticket-booking-system-two.vercel.app
+- **Live App (Vercel):** https://event-ticket-booking-system-gamma.vercel.app
 
 ## Tech Stack
 
-- **Backend:** Node.js, TypeScript, Express 5, SQLite (`better-sqlite3`), JWT (`jsonwebtoken`), `bcryptjs`
+- **Backend:** Node.js, TypeScript, Express 5, Neon PostgreSQL (production), SQLite (`better-sqlite3`), JWT (`jsonwebtoken`), `bcryptjs`
 - **Testing:** Jest, `ts-jest`, Supertest (isolated file-based SQLite per test)
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, `lucide-react`
 
@@ -72,8 +72,10 @@ npm run test:coverage
 
 ### 4. Deploying to Vercel (Frontend + Backend)
 1. Import the GitHub repository directly on [Vercel](https://vercel.com/new) with the **Root Directory** set to `.` (default).
-2. Add the environment variable `JWT_SECRET` (any strong random string) in **Project Settings → Environment Variables**.
-3. Click **Deploy** — Vercel uses `vercel.json` to build the React SPA (`frontend/dist`) and serve the Express API from `api/index.ts` (`/api/*`).
+2. Set `DATABASE_URL` to a dedicated Neon PostgreSQL connection string and `JWT_SECRET` to a strong random secret in Vercel production settings.
+3. Run `vercel deploy --prod` from the root. Vercel serves the API from `backend/src/index.ts` and the frontend from `frontend/dist`. The first request initializes the schema and demo events. Public registration creates customer accounts.
+
+GitHub Actions checks the frontend and database-backed `/api/health` every 15 minutes. Accounts and bookings are shared across logins. Saved events, followed organizers and city preferences remain browser-local.
 
 ---
 
