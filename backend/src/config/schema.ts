@@ -6,7 +6,10 @@ export interface DbLike {
  * Creates the users, events, and bookings tables if they do not exist.
  */
 export function initializeSchema(db: DbLike): void {
-  db.exec(`
+  db.exec(schema);
+}
+
+export const schema = `
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
@@ -39,5 +42,4 @@ export function initializeSchema(db: DbLike): void {
       FOREIGN KEY (user_id) REFERENCES users(id),
       FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
     );
-  `);
-}
+  `;
