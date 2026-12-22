@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     env:
-      SITE: undefined
+      SITE: https://event-ticket-booking-system-gamma.vercel.app
     steps:
       - name: Check frontend and database
         run: |
